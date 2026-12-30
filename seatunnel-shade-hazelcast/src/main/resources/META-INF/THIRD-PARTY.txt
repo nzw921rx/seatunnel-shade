@@ -28,6 +28,9 @@ Apache License, Version 2.0 (see META-INF/LICENSE)
   jackson-jr-annotation-support:2.15.2
   jackson-jr-objects:2.15.2
   everit-json-schema:1.14.3
+    SeaTunnel replaces Everit's JSONPointer (including Builder),
+    JSONPointerException and internal.JSONWriter with Apache-licensed
+    adapters to the bundled public-domain JSON-java implementation.
   HikariCP:4.0.3
   Java Concurrency Tools Core Library:4.0.1
   Objenesis:3.3

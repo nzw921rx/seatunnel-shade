@@ -41,6 +41,8 @@
             <groupId>com.hazelcast</groupId>
             <artifactId>hazelcast</artifactId>
             <version>${hazelcast.version}</version>
+            <!-- The unfiltered upstream JAR must not accompany this JAR on consumer classpaths. -->
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>com.google.code.findbugs</groupId>
@@ -89,6 +91,30 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>verify-hazelcast-artifacts</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${maven.test.skip}</skip>
+                            <target>
+                                <!-- Run against the packaged JAR only, even for releases built with -DskipTests. -->
+                                <java classname="org.apache.seatunnel.shade.HazelcastArtifactCheck" fork="true" failonerror="true">
+                                    <classpath>
+                                        <pathelement location="${project.build.testOutputDirectory}" />
+                                        <pathelement location="${project.build.directory}/${project.build.finalName}.jar" />
+                                    </classpath>
+                                    <arg value="${project.build.directory}/${project.build.finalName}" />
+                                    <arg value="${project.build.outputDirectory}" />
+                                    <arg value="${project.build.sourceDirectory}" />
+                                </java>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -111,6 +137,15 @@
                                 <exclude>com/hazelcast/internal/cluster/impl/MemberMap.class</exclude>
                                 <exclude>com/hazelcast/internal/cluster/impl/ClusterServiceImpl.class</exclude>
                                 <exclude>com/hazelcast/cluster/impl/MemberImpl.class</exclude>
+                                <!-- Replace only the Everit ports in Hazelcast's binary and sources JARs.
+                                     The separate loader/internal/JSONPointer is still required. -->
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/JSONPointer.class</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/JSONPointer$Builder.class</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/JSONPointer.java</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/JSONPointerException.class</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/JSONPointerException.java</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/internal/JSONWriter.class</exclude>
+                                <exclude>com/hazelcast/shaded/org/everit/json/schema/internal/JSONWriter.java</exclude>
                             </excludes>
                         </filter>
                     </filters>

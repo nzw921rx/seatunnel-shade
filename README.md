@@ -65,6 +65,19 @@ Each JAR lists its bundled licenses in `META-INF/LICENSE`. The following compone
 | Scala Compiler | [Lato](https://www.latofonts.com/) and [Source Code Pro](https://github.com/adobe-fonts/source-code-pro/tree/1.017) fonts | SIL OFL-1.1 |
 | Thrift Service | [Common Annotations API](https://jcp.org/en/jsr/detail?id=250) | CDDL-1.0 |
 
+### Hazelcast YAML validation
+
+Hazelcast 5.3.5 embeds Everit 1.14.3, including three ports carrying the old
+[JSON License](https://www.apache.org/legal/resolved.html#json) header. The Hazelcast
+module excludes these sources and classes, including the nested pointer builder.
+Local adapters keep Everit's API and use the public-domain JSON-java 20231013
+already bundled by Hazelcast. The upstream Hazelcast dependency is optional so
+consumers do not also receive the unfiltered JAR.
+
+Run `mvn -B -Dgpg.skip=true -pl seatunnel-shade-hazelcast -am clean verify`
+to compare the packaged replacements with the local sources and classes and
+exercise YAML validation using only the shaded JAR.
+
 ### Optional OpenSSL provider for S3A and ABFS
 
 The Hadoop AWS and Hadoop3 Uber JARs do not bundle WildFly OpenSSL. Its
